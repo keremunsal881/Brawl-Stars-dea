@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brawler Database | Elite</title>
+    <style>
+        :root {
+            --brawl-blue: #007bff;
+            --brawl-yellow: #ffcc00;
+            --brawl-red: #ff4d4d;
+            --dark-panel: #12141d;
+        }
+
+        body {
+            background: radial-gradient(circle, #1b2735 0%, #090a0f 100%);
+            color: #fff;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 3rem;
+            color: var(--brawl-yellow);
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            margin-bottom: 40px;
+            text-shadow: 0 0 15px rgba(255, 204, 0, 0.5);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--dark-panel);
+            border-radius: 20px;
+            padding: 10px;
+            text-align: center;
+            border: 2px solid #2d3436;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .card:hover {
+            border-color: var(--brawl-blue);
+            transform: translateY(-8px);
+            box-shadow: 0 10px 20px rgba(0, 123, 255, 0.3);
+        }
+
+        .card img {
+            width: 100%;
+            border-radius: 15px;
+            filter: grayscale(20%);
+            transition: 0.3s;
+        }
+
+        .card:hover img {
+            filter: grayscale(0%);
+        }
+
+        .card .name {
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #ecf0f1;
+        }
+
+        /* OVERLAY PANEL */
+        #panel {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 9999;
+            backdrop-filter: blur(15px);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .panel-content {
+            background: #1c1e26;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 30px;
+            padding: 40px;
+            border: 4px solid var(--brawl-blue);
+            position: relative;
+            text-align: center;
+        }
+
+        .close-icon {
+            position: absolute;
+            top: 20px; right: 25px;
+            font-size: 40px;
+            color: var(--brawl-red);
+            cursor: pointer;
+        }
+
+        .panel-img {
+            width: 140px;
+            border-radius: 20px;
+            border: 3px solid var(--brawl-yellow);
+            margin-bottom: 20px;
+        }
+
+        .info-box {
+            background: #252833;
+            padding: 25px;
+            border-radius: 20px;
+            line-height: 1.7;
+            font-size: 1.1rem;
+            color: #dfe6e9;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Brawler DB</h1>
+<div class="grid" id="mainGrid"></div>
+
+<div id="panel">
+    <div class="panel-content">
+        <span class="close-icon" onclick="hide()">&times;</span>
+        <img id="pImg" class="panel-img" src="">
+        <h2 id="pName" style="color:var(--brawl-yellow); font-size: 2.2rem; margin:0 0 20px 0;"></h2>
+        <div id="pDesc" class="info-box"></div>
+    </div>
+</div>
+
+<script>
+    // Yeni, ayrıntılı ve teknik karakter açıklamaları
+    const library = {
+        "sirius": "Güneşin kavurucu sıcaklığını savaş alanına taşıyan Sirius, gölge mekanikleriyle rakiplerini şaşırtır. Ana saldırısı 'Güneş Işını', hem yerdeki rakiplere hasar verir hem de havadaki hedefleri kısıtlar. Süper özelliği 'Gölge İkiz', rakibin hareketlerini kopyalayan ve otomatik saldırı yapan bir gölge silüeti oluşturur.",
+        "shelly": "Yakın mesafenin tartışmasız kraliçesi. Buckshot saldırısı mermileri geniş bir açıyla yayar. Süper özelliği 'Süper Fişek', duvarları parçalayıp düşmanları geri iterek büyük bir durdurma gücü sağlar.",
+        "colt": "Yüksek risk, yüksek ödül karakteri. İki tabancasıyla doğrusal bir hatta 6 mermi gönderir. Süper özelliği 'Mermi Yağmuru', menzili artırılmış ve duvar delen mermilerle tüm koridoru temizler.",
+        "spike": "Düşük sağlığına rağmen devasa bir alan kontrol gücüne sahiptir. Patlayan kaktüs bombası 6 farklı yöne diken fırlatır. Süper özelliği, rakipleri yavaşlatan ve saniye başına yüksek hasar veren dikenli bir alan oluşturur.",
+        "crow": "Hız ve zehir üzerine kurulu bir stratejisi vardır. Attığı hançerler rakibi zaman içinde aşındırırken iyileşmelerini engeller. Süper özelliğiyle hem kaçış hem de bitirici vuruş için havaya sıçrayarak her yöne hançer fırlatır.",
+        "leon": "Savaş alanının en tehlikeli suikastçısı. Uzaklaştıkça hasarı azalan bıçaklar fırlatır. Süper özelliği 'Sis Bombası', onu birkaç saniyeliğine tamamen görünmez kılarak rakiplerinin arkasına sızmasını sağlar.",
+        "mortis": "Sıradışı saldırı tarzıyla öne çıkar; her vuruşunda ileri atılarak rakiplerinden kaçar veya yaklaşır. Süper özelliği, rakiplerinden can çekerek kendi sağlığını yenileyen bir yarasa sürüsü gönderir.",
+        "el primo": "Ringlerin dev tankı. Yumruklarıyla hızlı bir kombo yapar. Süper özelliği 'Uçan Dirsek', havaya zıplayıp rakiplerinin üzerine inerek geniş bir alanda hasar ve geri itme etkisi yaratır.",
+        "poço": "Takımının en büyük destekçisi. Geniş bir açıyla fırlattığı ses dalgaları rakiplere hasar verirken, Süper özelliği takım arkadaşlarını anında iyileştiren devasa bir şifa dalgası yayar.",
+        "dynamike": "Fırlatıcı sınıfının en agresif üyelerinden biri. İki adet dinamit lokumunu duvarların üzerinden aşırarak fırlatır. Süper özelliği 'Büyük Bomba', devasa bir patlama ile rakipleri geri savurur ve yüksek hasar verir.",
+        "nita": "Ayı ruhuyla bağ kuran Nita, şok dalgaları fırlatır. Süper özelliğiyle savaş alanına rakipleri kovalayan ve onlara vuran dev bir 'Büyük Ayı' çağırır."
+    };
+
+    async function initialize() {
+        try {
+            const apiRes = await fetch('https://api.brawlapi.com/v1/brawlers');
+            const data = await apiRes.json();
+            const grid = document.getElementById('mainGrid');
+
+            // 1. Sirius Kartı
+            createCard(grid, "Sirius", "sirius.jpeg");
+
+            // 2. Diğer Karakterler (Buzz Lightyear KESİN YOK)
+            data.list.forEach(b => {
+                if(b.name.toLowerCase() !== "buzz lightyear") {
+                    createCard(grid, b.name, b.imageUrl);
+                }
+            });
+        } catch (e) { console.error("API Error"); }
+    }
+
+    function createCard(parent, name, img) {
+        const c = document.createElement('div');
+        c.className = 'card';
+        c.onclick = () => show(name, img);
+        c.innerHTML = `
+            <img src="${img}" onerror="this.src='https://placehold.co/200/222/ffcc00?text=${name}'">
+            <div class="name">${name}</div>
+        `;
+        parent.appendChild(c);
+    }
+
+    function show(n, i) {
+        document.getElementById('pName').innerText = n;
+        document.getElementById('pImg').src = i;
+        
+        const key = n.toLowerCase().trim();
+        const info = library[key] || `${n}, taktiksel becerileri ve özel saldırı setleriyle Brawl Stars arenasının vazgeçilmez bir parçasıdır. Stratejik önemiyle takım kompozisyonlarını güçlendirir.`;
+        
+        document.getElementById('pDesc').innerText = info;
+        document.getElementById('panel').style.display = 'flex';
+    }
+
+    function hide() { document.getElementById('panel').style.display = 'none'; }
+    window.onclick = (e) => { if(e.target.id === 'panel') hide(); }
+
+    initialize();
+</script>
+
+</body>
+</html>
